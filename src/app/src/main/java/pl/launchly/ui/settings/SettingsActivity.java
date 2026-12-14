@@ -16,11 +16,19 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.recyclerview.widget.RecyclerView;
 import pl.launchly.*;
 import pl.launchly.models.Config;
+import pl.launchly.models.HomeTemplate;
+import pl.launchly.utils.Languages;
 import pl.launchly.services.KioskManager;
 import pl.launchly.ui.adapters.ManageAdapter.Mode;
 import pl.launchly.utils.Ui;
 
 public final class SettingsActivity extends ComponentActivity {
+    public static final String EDIT_LAYOUT = "pl.launchly.EDIT_LAYOUT";
+
+    @Override protected void attachBaseContext(Context base) {
+        super.attachBaseContext(Languages.wrap(base));
+    }
+
     static final int WALL = 1, LOGO = 2, IMPORT = 3, EXPORT = 4;
     private Launchly app;
     private Controls ui;
@@ -74,7 +82,10 @@ public final class SettingsActivity extends ComponentActivity {
     }
 
     private void resumePanel() {
-        if (app.security.withoutPin()) unlocked = true;
+        if (app.security.withoutPin()) {
+            unlock(false);
+            return;
+        }
         redraw();
         if (unlocked) processDocument();
     }
@@ -96,6 +107,11 @@ public final class SettingsActivity extends ComponentActivity {
 
     void unlock(boolean change) {
         if (!started) return;
+        if (getIntent().getBooleanExtra(EDIT_LAYOUT, false)) {
+            setResult(RESULT_OK);
+            finish();
+            return;
+        }
         unlocked = true;
         if (change) section = R.string.security;
         redraw();
@@ -153,6 +169,8 @@ public final class SettingsActivity extends ComponentActivity {
             apps = new AppPanel(this, app, ui, mode, list);
         } else if (section == R.string.look || section == R.string.splash) {
             new AppearancePanel(this, app, ui, section == R.string.splash);
+        } else if (section == R.string.templates) {
+            new TemplatePanel(this, app, ui);
         } else if (section == R.string.security) {
             security();
         } else if (section == R.string.system) {
@@ -165,7 +183,11 @@ public final class SettingsActivity extends ComponentActivity {
             ui.action(R.string.import_file, () -> ui.confirm(R.string.import_file, R.string.replace, () -> pick(IMPORT)));
             ui.action(R.string.reset, () -> {
                 if (restricted()) message(R.string.restricted);
-                else ui.confirm(R.string.reset, R.string.replace, () -> replace(new Config()));
+                else ui.confirm(R.string.reset, R.string.replace, () -> {
+                    Config defaults = new Config();
+                    HomeTemplate.SENIOR.apply(defaults, app.repository.shortcuts);
+                    replace(defaults);
+                });
             });
         } else {
             about();
@@ -175,6 +197,7 @@ public final class SettingsActivity extends ComponentActivity {
     private void menu() {
         int[][] rows = {
             {R.drawable.ic_grid, R.string.apps, R.string.apps_hint},
+            {R.drawable.ic_easy, R.string.templates, R.string.templates_hint},
             {R.drawable.ic_auto, R.string.auto, R.string.auto_hint},
             {R.drawable.ic_look, R.string.look, R.string.look_hint},
             {R.drawable.ic_splash, R.string.splash, R.string.splash_hint},
@@ -183,8 +206,23 @@ public final class SettingsActivity extends ComponentActivity {
             {R.drawable.ic_transfer, R.string.transfer, R.string.transfer_hint},
             {R.drawable.ic_about, R.string.about, R.string.about_hint}
         };
-        for (int[] row : rows) ui.menu(row[0], row[1], row[2], () -> page(row[1]));
+        for (int[] row : rows) {
+            ui.menu(row[0], row[1], row[2], () -> page(row[1]));
+            if (row[1] == R.string.look) languageMenu();
+        }
         ui.action(R.string.close_panel, this::finish);
+    }
+
+    private void languageMenu() {
+        String[] tags = {"", "pl", "en", "de", "uk"};
+        String[] labels = {getString(R.string.language_auto), "Polski", "English", "Deutsch", "Українська"};
+        int selected = Math.max(0, java.util.Arrays.asList(tags).indexOf(Languages.tag(this)));
+        ui.menu(R.drawable.ic_language, R.string.language, labels[selected], () ->
+                ui.dialog = new AlertDialog.Builder(this).setTitle(R.string.language)
+                        .setSingleChoiceItems(labels, selected, (dialog, index) -> {
+                            dialog.dismiss();
+                            Languages.apply(this, tags[index]);
+                        }).show());
     }
 
     private void security() {

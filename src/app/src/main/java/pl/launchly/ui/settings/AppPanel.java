@@ -80,6 +80,13 @@ final class AppPanel {
         EditText name = ui.field(form, R.string.alias, InputType.TYPE_CLASS_TEXT, 80);
         if (current != null) name.setText(current.alias);
         Switch visible = ui.toggle(form, R.string.visible, current != null && current.visible, null);
+        Switch dock = ui.toggle(form, R.string.dock, current != null && current.dock, null);
+        dock.setOnCheckedChangeListener((v, checked) -> {
+            if (checked) visible.setChecked(true);
+        });
+        visible.setOnCheckedChangeListener((v, checked) -> {
+            if (!checked) dock.setChecked(false);
+        });
         Switch auto = ui.toggle(form, R.string.auto, start != null && start.enabled, null);
         TextView hint = ui.add(form, R.layout.hint);
         hint.setText(R.string.delay);
@@ -112,6 +119,8 @@ final class AppPanel {
                 current.alias = alias;
                 current.visible = visible.isChecked();
             }
+            Config.App saved = config.app(item.id);
+            if (saved != null) saved.dock = dock.isChecked();
             if (start != null) {
                 start.enabled = auto.isChecked();
                 start.delay = ms;

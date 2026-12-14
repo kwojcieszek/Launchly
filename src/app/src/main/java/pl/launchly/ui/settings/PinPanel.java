@@ -1,5 +1,8 @@
 package pl.launchly.ui.settings;
 
+import android.app.AlertDialog;
+import android.view.View;
+import android.view.inputmethod.InputMethodManager;
 import android.text.InputType;
 import android.widget.*;
 import android.util.Log;
@@ -50,8 +53,12 @@ final class PinPanel {
             first.setText("");
             if (create) second.setText("");
             button.setEnabled(false);
-            error.setText(R.string.wait);
-            app.io.execute(() -> {
+            error.setText("");
+            activity.getSystemService(InputMethodManager.class).hideSoftInputFromWindow(first.getWindowToken(), 0);
+            View progress = activity.getLayoutInflater().inflate(R.layout.progress, ui.body, false);
+            ((TextView) progress.findViewById(R.id.label)).setText(create ? R.string.saving_pin : R.string.checking_pin);
+            ui.dialog = new AlertDialog.Builder(activity).setView(progress).setCancelable(false).show();
+            app.pinWorker.execute(() -> {
                 boolean valid;
                 try {
                     valid = create ? (change || !app.security.initialized()) && app.security.set(chars)
@@ -63,6 +70,7 @@ final class PinPanel {
                 boolean ok = valid;
                 activity.runOnUiThread(() -> {
                     if (!button.isAttachedToWindow() || activity.isFinishing()) return;
+                    ui.dismiss();
                     button.setEnabled(true);
                     if (ok) activity.unlock(change);
                     else if (app.security.remaining() > 0) error.setText(activity.getString(R.string.locked,

@@ -49,8 +49,8 @@ APK debug jest podpisany kluczem testowym. W Android Studio użyj **Build → Ge
 ## Testy odbiorcze
 
 - Sprawdź świeżą instalację, dostęp bez kodu, włączenie czterocyfrowego PIN-u, zmianę i usunięcie kodu, pięć nieudanych prób, przerwę czasową oraz ponowne uwierzytelnienie po wyjściu.
-- Przetestuj terminal pionowy i poziomy, tablet, klawiaturę, rękawice i zwiększoną czcionkę. Sprawdź polską i angielską lokalizację.
-- Dodaj, przesuń i ukryj ikonę. Sprawdź aktualizację, odinstalowanie i ponowną instalację pakietu.
+- Przetestuj terminal pionowy i poziomy, tablet, klawiaturę, rękawice i zwiększoną czcionkę. Sprawdź tryb automatyczny oraz polską, angielską, niemiecką i ukraińską lokalizację.
+- Przejrzyj skróty dodane przez szablon, także na dolnym pasku. Odblokuj układ i przenieś ikonę między obszarami. Zakończ edycję i sprawdź zapis kolejności. Dodaj i ukryj ikonę. Sprawdź aktualizację, odinstalowanie i ponowną instalację pakietu.
 - Sprawdź dwa wpisy autostartu, opóźnienia, wyłączenie jednego wpisu, ręczny test i restart. Ostatnia uruchomiona aplikacja może przejąć pierwszy plan.
 - Zmień logo i tapetę. Sprawdź błędny dokument, przeniesienie profilu na drugi terminal i przywrócenie ustawień.
 - Na zarządzanym stanowisku sprawdź blokadę aplikacji spoza listy, panel powiadomień, HOME wewnątrz dopuszczonej aplikacji, restart kiosku oraz uwierzytelnione wyjście. Te próby wymagają rzeczywistej roli Device Owner.

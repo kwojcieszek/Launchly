@@ -30,6 +30,8 @@ public final class ConfigurationManager {
         file = new AtomicFile(new File(context.getFilesDir(), "config.json"));
     }
 
+    public boolean exists() { return file.getBaseFile().exists(); }
+
     public Config load() {
         try {
             if (file.getBaseFile().exists()) {

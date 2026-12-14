@@ -27,7 +27,7 @@ public final class ApplicationLauncher {
             Log.i("Launchly", "Start requested: " + id);
         } catch (RuntimeException e) {
             Log.w("Launchly", "Unable to launch: " + id, e);
-            Toast.makeText(app, app.getString(R.string.missing, id), Toast.LENGTH_LONG).show();
+            Toast.makeText(app, pl.launchly.utils.Languages.wrap(app).getString(R.string.missing, id), Toast.LENGTH_LONG).show();
             app.refresh();
         }
     }

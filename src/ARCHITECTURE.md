@@ -4,11 +4,11 @@ Aplikacja ma jeden moduł Android i jeden proces. Współdzielone obiekty skład
 
 | Pakiet | Odpowiedzialność |
 | --- | --- |
-| `ui.launcher` | `LauncherActivity` obsługuje HOME, ekran startowy, animację, zegar, datę, tło i wejście administratora. |
+| `ui.launcher` | `LayoutEditor` obsługuje przeciąganie między siatką i paskiem oraz menu przesunięć. `LauncherActivity` obsługuje HOME, ekran startowy, animację, zegar, datę, tło i wejście administratora. |
 | `ui.settings` | `SettingsActivity` zarządza nawigacją i wynikiem systemowego wyboru pliku. `PinPanel`, `AppPanel` i `AppearancePanel` obsługują formularze i podgląd. |
 | `ui.adapters` | `GridAdapter` dopasowuje siatkę. `ManageAdapter` realizuje filtrowanie, przesuwanie strzałkami i przeciąganie przez ItemTouchHelper. |
 | `models` | `Config` opisuje ustawienia, kolejność i dostęp. `InstalledApp` wiąże pakiet z aktywnością. |
-| `repositories` | `ApplicationRepository` pobiera aktualny katalog, wersje i ikony. |
+| `repositories` | `ApplicationRepository` pobiera aktualny katalog, wersje i ikony. `ShortcutResolver` rozpoznaje role aplikacji wśród dostępnych pakietów. |
 | `configuration` | `ConfigCodec` weryfikuje schemat i przenosi obrazy. `ConfigurationManager` zarządza plikiem lokalnym, importem oraz eksportem. |
 | `services` | `ApplicationLauncher`, `AutoStartManager`, `StartPolicy`, `KioskManager` i `LogoManager` realizują operacje platformy. |
 | `receivers` | `BootReceiver` odnotowuje restart. `PackageChangeReceiver` odświeża katalog. `AdminReceiver` jest punktem wejścia Android Device Administration. |
@@ -21,6 +21,12 @@ Aplikacja ma jeden moduł Android i jeden proces. Współdzielone obiekty skład
 2. Repozytorium odpytuje PackageManager o eksportowane aktywności MAIN/LAUNCHER bieżącego użytkownika. Filtr `queries` odpowiada [regułom widoczności Androida](https://developer.android.com/training/package-visibility/declaring). Dla danego pakietu wybierana jest pierwsza dostępna aktywność. Launchly pomija własny pakiet.
 3. Aktualizacje są scalane w krótkim oknie czasowym. Odbiornik działa przez czas życia procesu. Po nowym starcie wykonywany jest pełny skan. Brakująca aplikacja pozostaje w konfiguracji i panelu administratora, ale znika z HOME.
 4. Osobny wykonawca renderuje ikony do bitmap. Cache LRU ma limit 6 MiB. Znaczniki widoków zapobiegają podmianie ikony po przewinięciu. Obrazy dużych rozmiarów są próbkowane przed dekodowaniem.
+
+## Układ i języki
+
+Pierwszy skan nowego profilu zasila `HomeTemplate.SENIOR`. Profile zapisane wcześniej, także w formacie v1, nie dostają automatycznie nowych ikon. Szablon nie instaluje aplikacji. Siatka i pasek filtrują wspólną listę według `visible` i `dock`. Przeciąganie przekazuje obiekt lokalny Androida. Odbiornik sprawdza tryb edycji i źródło, a `Config.move` sprawdza widoczność oraz obszar docelowy. Zezwolenie na edycję wraca z nieeksportowanego panelu jako wynik aktywności i wygasa przy utracie pierwszego planu.
+
+`Languages` używa [systemowych języków aplikacji](https://developer.android.com/guide/topics/resources/app-languages) od API 33. Dla wcześniejszych wersji opakowuje kontekst aktywności konfiguracją z wybranym językiem. Zasoby językowe trafiają do paczki razem. Weryfikacja PIN-u ma oddzielny wątek roboczy i okno postępu.
 
 ## Konfiguracja i sesja
 

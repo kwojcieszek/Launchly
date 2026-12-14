@@ -27,6 +27,10 @@ final class Controls {
     }
 
     void menu(int icon, int title, int detail, Runnable run) {
+        menu(icon, title, activity.getString(detail), run);
+    }
+
+    void menu(int icon, int title, String detail, Runnable run) {
         View row = add(body, R.layout.row);
         Ui.round(row, Ui.card(dark), 16);
         ImageView mark = row.findViewById(R.id.icon);

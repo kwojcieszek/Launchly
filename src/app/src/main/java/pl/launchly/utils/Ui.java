@@ -26,11 +26,15 @@ public final class Ui {
     }
 
     public static int background(boolean dark, Config c) {
-        return !c.background.isEmpty() ? Color.parseColor(c.background) : dark ? 0xFF101D1C : 0xFFF1F5F4;
+        if (!c.background.isEmpty()) return Color.parseColor(c.background);
+        if (c.senior()) return dark ? 0xFF0F1C2F : 0xFFEDF3FA;
+        return dark ? 0xFF101D1C : 0xFFF1F5F4;
     }
 
     public static int foreground(boolean dark, Config c) {
-        return !c.foreground.isEmpty() ? Color.parseColor(c.foreground) : dark ? 0xFFF0FBF7 : 0xFF102D2A;
+        if (!c.foreground.isEmpty()) return Color.parseColor(c.foreground);
+        if (c.senior()) return dark ? 0xFFF5FAFF : 0xFF132947;
+        return dark ? 0xFFF0FBF7 : 0xFF102D2A;
     }
 
     public static int card(boolean dark) { return dark ? 0xFF1E302F : Color.WHITE; }

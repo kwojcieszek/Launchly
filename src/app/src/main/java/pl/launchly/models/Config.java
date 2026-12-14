@@ -4,7 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class Config {
-    public static final int VERSION = 1;
+    public static final int VERSION = 2;
+    public String template = HomeTemplate.CLASSIC.key;
     public int icon = 64, columns = 4, spacing = 12, textSize = 14, radius = 20;
     public int logoSize = 144, duration = 1500;
     public boolean names = true, clock = true, date = true, status = true;
@@ -17,10 +18,15 @@ public final class Config {
     public static final class App {
         public final String id;
         public String alias;
-        public boolean visible;
+        public boolean visible, dock;
 
         public App(String id, String alias, boolean visible) {
+            this(id, alias, visible, false);
+        }
+
+        public App(String id, String alias, boolean visible, boolean dock) {
             this.id = id;
+            this.dock = dock;
             this.alias = alias;
             this.visible = visible;
         }
@@ -40,6 +46,7 @@ public final class Config {
 
     public Config copy() {
         Config c = new Config();
+        c.template = template;
         c.icon = icon;
         c.columns = columns;
         c.spacing = spacing;
@@ -60,9 +67,26 @@ public final class Config {
         c.splashColor = splashColor;
         c.logo = logo;
         c.wallpaper = wallpaper;
-        for (App app : apps) c.apps.add(new App(app.id, app.alias, app.visible));
+        for (App app : apps) c.apps.add(new App(app.id, app.alias, app.visible, app.dock));
         for (Start start : starts) c.starts.add(new Start(start.id, start.delay, start.enabled));
         return c;
+    }
+
+    public boolean senior() { return HomeTemplate.SENIOR.key.equals(template); }
+
+    /** The two surfaces share one ordered list. A null target appends to that surface. */
+    public boolean move(String id, String targetId, boolean dock) {
+        App source = app(id);
+        App target = targetId == null ? null : app(targetId);
+        if (source == null || !source.visible || source == target) return false;
+        if (targetId != null && (target == null || !target.visible || target.dock != dock)) return false;
+        boolean same = source.dock == dock;
+        int index = same && target != null ? apps.indexOf(target) : -1;
+        apps.remove(source);
+        source.dock = dock;
+        if (index < 0) index = target == null ? apps.size() : apps.indexOf(target);
+        apps.add(index, source);
+        return true;
     }
 
     public App app(String id) {

@@ -104,7 +104,7 @@ final class AppearancePanel {
             Ui.round(image, Color.TRANSPARENT, c.logo.isEmpty() ? c.logoSize / 8 : 0);
         } else {
             Ui.image(app, preview.findViewById(R.id.wall), c.wallpaper, false);
-            adapter.update(grid);
+            adapter.update();
             Ui.bars(activity, c.status, Ui.background(dark, new Config()));
         }
     }

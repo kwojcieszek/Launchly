@@ -1,5 +1,13 @@
 # Historia zmian
 
+## 1.1.0 — 2026-12-14
+
+- Dodano wybór języka, tryb automatyczny i tłumaczenia niemieckie oraz ukraińskie.
+- Dodano odblokowywanie układu, przeciąganie ikon i dolny pasek skrótów.
+- Dodano szablony Dla seniorów, Klasyczny i Kompaktowy. Nowe instalacje domyślnie używają pierwszego z nich.
+- Dodano wskaźnik postępu podczas sprawdzania i zapisywania PIN-u.
+- Format JSON v2 zachowuje położenie ikon i styl szablonu. Import obsługuje także v1.
+
 ## 1.0.2 — 2026-12-14
 
 - Usunięto logo Launchly z ekranu głównego. Przycisk ustawień pozostał w prawym górnym rogu.

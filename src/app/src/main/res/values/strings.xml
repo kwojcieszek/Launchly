@@ -113,4 +113,34 @@
     <string name="pair" translatable="false">%1$s  ·  %2$s</string>
     <string name="measure" translatable="false">%1$s  ·  %2$d%3$s</string>
     <string name="version" translatable="false">%1$s %2$s\nAndroid %3$s  ·  API %4$d\n%5$s %6$s</string>
+    <string name="language">Language</string>
+    <string name="language_auto">Automatic</string>
+    <string name="templates">Templates</string>
+    <string name="templates_hint">Choose a home screen layout</string>
+    <string name="senior">Easy view</string>
+    <string name="senior_hint">Large buttons and clear labels. Phone and SMS on the bottom bar.</string>
+    <string name="classic">Classic</string>
+    <string name="classic_hint">Four columns and standard icons. Keeps the bottom bar.</string>
+    <string name="compact">Compact</string>
+    <string name="compact_hint">Smaller icons. All shortcuts on the bar move back to the grid.</string>
+    <string name="apply_template">This changes the layout, colors and background. Your apps and autostart settings stay in place.</string>
+    <string name="template_apps">Apps included in this template</string>
+    <string name="dock">Bottom bar</string>
+    <string name="to_dock">Move to bottom bar</string>
+    <string name="to_grid">Move to grid</string>
+    <string name="drop_here">Drop an icon here</string>
+    <string name="edit_help">Hold and drag an icon or tap it to choose a position.</string>
+    <string name="checking_pin">Checking PIN…</string>
+    <string name="saving_pin">Saving PIN…</string>
+    <string name="phone">Phone</string>
+    <string name="sms">SMS</string>
+    <string name="contacts">Contacts</string>
+    <string name="camera">Camera</string>
+    <string name="photos">Photos</string>
+    <string name="calendar">Calendar</string>
+    <string name="reorder">Unlock</string>
+    <string name="layout_done">Done</string>
+    <string name="edit_label">Unlock icon layout</string>
+    <string name="earlier_icon">Move earlier</string>
+    <string name="later_icon">Move later</string>
 </resources>

@@ -13,6 +13,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import pl.launchly.R;
 import pl.launchly.models.InstalledApp;
+import pl.launchly.models.HomeTemplate.Shortcut;
 
 public final class ApplicationRepository {
     private final Context context;
@@ -22,7 +23,19 @@ public final class ApplicationRepository {
         @Override protected int sizeOf(String key, Bitmap value) { return value.getByteCount(); }
     };
     public Map<String, InstalledApp> installed = Collections.emptyMap();
+    public Map<Shortcut, String> shortcuts = Collections.emptyMap();
     private volatile int generation;
+
+    public Map<Shortcut, String> shortcutsFor(Set<String> ids) {
+        return new ShortcutResolver(context, ids).resolve();
+    }
+
+    public Shortcut role(String id) {
+        for (Map.Entry<Shortcut, String> entry : shortcuts.entrySet()) {
+            if (id.equals(entry.getValue())) return entry.getKey();
+        }
+        return null;
+    }
 
     public ApplicationRepository(Context context) {
         this.context = context;

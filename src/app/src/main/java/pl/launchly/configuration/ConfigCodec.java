@@ -9,6 +9,7 @@ import java.util.Base64;
 import java.util.HashSet;
 import java.util.Set;
 import pl.launchly.models.Config;
+import pl.launchly.models.HomeTemplate;
 
 /** Local files refer to immutable private images. Portable files carry their content. */
 public final class ConfigCodec {
@@ -40,8 +41,9 @@ public final class ConfigCodec {
         }
         JsonObject o = JSON.fromJson(source, JsonObject.class);
         require(o != null && o.has("version"));
-        number(o, "version", 0, Config.VERSION, Config.VERSION);
+        int version = number(o, "version", 0, 1, Config.VERSION);
         Config c = new Config();
+        if (version >= 2) c.template = HomeTemplate.fromKey(string(o, "template", c.template)).key;
         c.icon = number(o, "icon", c.icon, 32, 128);
         c.columns = number(o, "columns", c.columns, 1, 12);
         c.spacing = number(o, "spacing", c.spacing, 0, 48);
@@ -66,7 +68,10 @@ public final class ConfigCodec {
             String id = packageName(row);
             String alias = string(row, "alias", "").trim();
             require(c.app(id) == null && alias.length() <= 80 && !alias.matches("(?s).*\\p{Cntrl}.*"));
-            c.apps.add(new Config.App(id, alias, bool(row, "visible", false)));
+            boolean visible = bool(row, "visible", false);
+            boolean dock = version >= 2 && bool(row, "dock", false);
+            require(!dock || visible);
+            c.apps.add(new Config.App(id, alias, visible, dock));
         }
         for (JsonElement element : array(o, "starts")) {
             JsonObject row = element.getAsJsonObject();

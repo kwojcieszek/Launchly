@@ -1,5 +1,6 @@
 package pl.launchly.ui.adapters;
 
+import android.content.Context;
 import android.view.*;
 import android.widget.*;
 import androidx.recyclerview.widget.*;
@@ -12,6 +13,7 @@ import pl.launchly.utils.Ui;
 public final class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.Row> {
     public enum Mode { APPS, ORDER, STARTS }
     private final Mode mode;
+    private final Context context;
     private final Launchly app;
     private final Consumer<InstalledApp> edit;
     private final List<InstalledApp> items = new ArrayList<>();
@@ -19,6 +21,7 @@ public final class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.Row>
 
     public ManageAdapter(Launchly app, Mode mode, RecyclerView list, Consumer<InstalledApp> edit) {
         this.app = app;
+        context = list.getContext();
         this.mode = mode;
         this.edit = edit;
         list.setLayoutManager(new LinearLayoutManager(list.getContext()));
@@ -37,7 +40,7 @@ public final class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.Row>
         items.clear();
         for (String id : ids) {
             InstalledApp a = app.repository.installed.get(id);
-            if (a == null) a = new InstalledApp(id, id, app.getString(R.string.uninstalled), null);
+            if (a == null) a = new InstalledApp(id, id, context.getString(R.string.uninstalled), null);
             String key = a.name + " " + a.id + " " + a.label(c);
             if (key.toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT))) items.add(a);
         }
@@ -61,11 +64,11 @@ public final class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.Row>
         boolean active = start != null && start.enabled;
         app.repository.bind(row.icon, item);
         row.label.setText(item.label(c));
-        row.detail.setText(app.getString(R.string.pair, item.id, item.version));
-        String auto = app.getString(R.string.auto) + " · " + app.getString(active ? R.string.enabled : R.string.disabled);
+        row.detail.setText(context.getString(R.string.pair, item.id, item.version));
+        String auto = context.getString(R.string.auto) + " · " + context.getString(active ? R.string.enabled : R.string.disabled);
         row.meta.setVisibility(View.VISIBLE);
         row.meta.setText(mode == Mode.STARTS ? auto + "  ·  " + start.delay + " ms" :
-                app.getString(shown ? R.string.shown : R.string.hidden) + "  /  " + auto);
+                context.getString(!shown ? R.string.hidden : selected.dock ? R.string.dock : R.string.shown) + "  /  " + auto);
         row.meta.setTextColor((mode == Mode.STARTS ? active : shown)
                 ? Ui.accent(Ui.dark(row.itemView.getContext(), c)) : row.detail.getCurrentTextColor());
         row.itemView.setOnClickListener(v -> edit.accept(item));

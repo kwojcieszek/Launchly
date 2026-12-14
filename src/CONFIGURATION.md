@@ -1,4 +1,4 @@
-# Konfiguracja w wersji 1
+# Konfiguracja w wersji 2
 
 Panel **Import i eksport** korzysta z systemowego wyboru dokumentu. Plik JSON jest zapisany w UTF-8. Zawiera nazwy pakietów, aliasy, ustawienia wyglądu i ewentualne obrazy. Plik nie jest szyfrowany. Chroń go tak, jak inne materiały organizacji. Importuj z zaufanego źródła, ponieważ zaimportowana lista może uruchomić aplikacje przy następnym starcie.
 
@@ -6,10 +6,11 @@ Panel **Import i eksport** korzysta z systemowego wyboru dokumentu. Plik JSON je
 
 ```json
 {
-  "version": 1,
+  "version": 2,
+  "template": "classic",
   "apps": [
-    {"id": "com.google.android.deskclock", "alias": "Zegar", "visible": true},
-    {"id": "com.google.android.calendar", "alias": "", "visible": true}
+    {"id": "com.google.android.deskclock", "alias": "Zegar", "visible": true, "dock": true},
+    {"id": "com.google.android.calendar", "alias": "", "visible": true, "dock": false}
   ],
   "starts": [
     {"id": "com.google.android.deskclock", "delay": 1500, "enabled": true},
@@ -40,10 +41,12 @@ Panel **Import i eksport** korzysta z systemowego wyboru dokumentu. Plik JSON je
 
 ## Reguły
 
-Wymagany jest obiekt z liczbowym polem `version` równym 1. Inna wersja, powtórzony klucz, błędny typ lub przekroczenie zakresu powoduje odrzucenie pliku. Pominięte ustawienia otrzymują wartości domyślne. Nieznane pola są ignorowane w granicach limitów struktury. Import zastępuje cały profil. Nie łączy go z istniejącymi wartościami.
+Eksport zapisuje `version` równe 2. Import akceptuje wersje 1 i 2. Profil w wersji 1 zachowuje wszystkie wpisy w siatce i nie dodaje skrótów z szablonów. Inna wersja, powtórzony klucz, błędny typ lub przekroczenie zakresu powoduje odrzucenie pliku. Pominięte ustawienia otrzymują wartości domyślne. Nieznane pola są ignorowane w granicach limitów struktury. Import zastępuje cały profil. Nie łączy go z istniejącymi wartościami.
 
 | Pole | Dopuszczalna wartość | Domyślnie |
 | --- | --- | --- |
+| `template` | `senior`, `classic` lub `compact`. Wybór stylu przy imporcie nie dopisuje aplikacji | `classic` |
+| `apps[].dock` | `true` wyświetla ikonę w dolnym pasku i wymaga `visible: true` | `false` |
 | `apps`, `starts` | Tablice do 2000 pozycji każda, w kolejności wyświetlania i startu | Puste |
 | `apps[].id`, `starts[].id` | Wymagana nazwa pakietu, do 255 znaków, unikalna w danej tablicy, bez `pl.launchly` | — |
 | `apps[].alias` | Do 80 znaków bez znaków sterujących. Pusty ciąg zachowuje nazwę aplikacji | Pusty |
@@ -60,6 +63,8 @@ Wymagany jest obiekt z liczbowym polem `version` równym 1. Inna wersja, powtór
 | `splashColor` | Kolor `#RRGGBB` | `#10221F` |
 | `logoSize`, `duration` | 32–320 dp, 100–15 000 ms | 144, 1500 |
 | `logo`, `wallpaper` | Base64 bez prefiksu URI albo pusty ciąg | Logo Launchly i brak tapety |
+
+Powyższe wartości domyślne dotyczą brakujących pól w pliku. Przy pierwszej instalacji lub resecie Launchly stosuje szablon `senior`, z dwiema kolumnami, ikonami 76 dp i tekstem 22 sp. Na szerokim, niskim ekranie ten układ mieści cztery kafelki w wierszu. Telefon i SMS trafiają na pasek, a kontakty, aparat, zdjęcia i kalendarz do siatki, jeśli zostały rozpoznane. Szablon klasyczny zachowuje przydział do paska. Kompaktowy przenosi wszystkie ikony do siatki. Kolejność w obrębie każdego obszaru odpowiada kolejności wpisów w `apps`. Język interfejsu jest ustawieniem urządzenia i nie podlega eksportowi.
 
 Gdy miejsca jest mało, siatka ogranicza faktyczną liczbę kolumn i rozmiar ikony. Przy bardzo niskim oknie ukrywa sekcję zegara. Ustawienia administratora pozostają zapisane. Kolory jawne zastępują kolory motywu. Sprawdź kontrast po zmianie tapety.
 

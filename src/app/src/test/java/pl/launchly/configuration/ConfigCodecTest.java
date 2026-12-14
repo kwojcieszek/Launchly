@@ -33,7 +33,7 @@ public class ConfigCodecTest {
 
     @Test public void rejectsBrokenInput() {
         for (String json : Arrays.asList("", "null", "[]", "{}", "{version:1}", "{\"version\":1}{}",
-                "{\"version\":2}", "{\"version\":true}", "{\"version\":1,}")) {
+                "{\"version\":3}", "{\"version\":true}", "{\"version\":1,}")) {
             assertThrows(json, Exception.class, () -> codec.decode(json, null));
         }
     }
