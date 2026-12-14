@@ -140,4 +140,7 @@
     <string name="edit_label">Розблокувати розташування значків</string>
     <string name="earlier_icon">Перемістити раніше</string>
     <string name="later_icon">Перемістити далі</string>
+    <string name="all_apps">Усі</string>
+    <string name="selected_apps">Вибрані</string>
+    <string name="empty_selection">Програми не вибрано. Додайте їх на вкладці «Усі».</string>
 </resources>

@@ -1,5 +1,9 @@
 # Historia zmian
 
+## 1.1.1 — 2026-12-14
+
+- W sekcji Aplikacje dodano zakładki Wszystkie i Wybrane. Wyszukiwanie działa w obu widokach, a lista wybranych aplikacji odświeża się po zapisaniu zmian.
+
 ## 1.1.0 — 2026-12-14
 
 - Dodano wybór języka, tryb automatyczny i tłumaczenia niemieckie oraz ukraińskie.

@@ -143,4 +143,7 @@
     <string name="edit_label">Unlock icon layout</string>
     <string name="earlier_icon">Move earlier</string>
     <string name="later_icon">Move later</string>
+    <string name="all_apps">All</string>
+    <string name="selected_apps">Selected</string>
+    <string name="empty_selection">No apps selected. Choose apps in the All tab.</string>
 </resources>

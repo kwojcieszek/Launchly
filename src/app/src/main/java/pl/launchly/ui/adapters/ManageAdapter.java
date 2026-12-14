@@ -29,20 +29,25 @@ public final class ManageAdapter extends RecyclerView.Adapter<ManageAdapter.Row>
         if (mode != Mode.APPS) new ItemTouchHelper(new Drag()).attachToRecyclerView(list);
     }
 
-    public void filter(String query) {
+    public void filter(String query, boolean selectedOnly) {
         Config c = app.config.current;
         Set<String> ids = new LinkedHashSet<>();
-        if (mode == Mode.APPS) ids.addAll(app.repository.installed.keySet());
-        if (mode != Mode.STARTS) {
-            for (Config.App a : c.apps) if (a.visible || mode == Mode.APPS) ids.add(a.id);
+        if (mode == Mode.ORDER || (mode == Mode.APPS && selectedOnly)) {
+            ids.addAll(c.selectedPackages());
+        } else {
+            if (mode == Mode.APPS) {
+                ids.addAll(app.repository.installed.keySet());
+                for (Config.App a : c.apps) ids.add(a.id);
+            }
+            for (Config.Start start : c.starts) ids.add(start.id);
         }
-        if (mode != Mode.ORDER) for (Config.Start start : c.starts) ids.add(start.id);
+        String term = query.trim().toLowerCase(Locale.ROOT);
         items.clear();
         for (String id : ids) {
             InstalledApp a = app.repository.installed.get(id);
             if (a == null) a = new InstalledApp(id, id, context.getString(R.string.uninstalled), null);
             String key = a.name + " " + a.id + " " + a.label(c);
-            if (key.toLowerCase(Locale.ROOT).contains(query.trim().toLowerCase(Locale.ROOT))) items.add(a);
+            if (key.toLowerCase(Locale.ROOT).contains(term)) items.add(a);
         }
         notifyDataSetChanged();
     }

@@ -140,4 +140,7 @@
     <string name="edit_label">Symbolanordnung entsperren</string>
     <string name="earlier_icon">Nach vorn</string>
     <string name="later_icon">Nach hinten</string>
+    <string name="all_apps">Alle</string>
+    <string name="selected_apps">Ausgewählt</string>
+    <string name="empty_selection">Keine Apps ausgewählt. Wähle Apps unter „Alle“ aus.</string>
 </resources>

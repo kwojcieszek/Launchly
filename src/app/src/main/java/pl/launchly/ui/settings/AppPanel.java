@@ -8,6 +8,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import pl.launchly.*;
 import pl.launchly.models.*;
 import pl.launchly.services.StartPolicy;
+import pl.launchly.utils.Ui;
 import pl.launchly.ui.adapters.ManageAdapter;
 import pl.launchly.ui.adapters.ManageAdapter.Mode;
 
@@ -19,26 +20,55 @@ final class AppPanel {
     private final Mode mode;
     private final ManageAdapter adapter;
     private final TextView empty;
-    private String query = "";
+    private final RecyclerView list;
+    private final Filter filter;
 
-    AppPanel(SettingsActivity activity, Launchly app, Controls ui, Mode mode, RecyclerView list) {
+    static final class Filter {
+        boolean selectedOnly;
+        String query = "";
+    }
+
+    AppPanel(SettingsActivity activity, Launchly app, Controls ui, Mode mode, RecyclerView list, Filter filter) {
         this.activity = activity;
         this.app = app;
         this.ui = ui;
         this.mode = mode;
+        this.list = list;
+        this.filter = filter;
+        empty = activity.findViewById(R.id.emptyList);
         config = app.config.current;
         adapter = new ManageAdapter(app, mode, list, this::edit);
         if (mode == Mode.APPS) {
-            ui.action(R.string.order, () -> activity.page(R.string.order));
+            RadioGroup tabs = ui.add(ui.body, R.layout.app_tabs);
+            Ui.round(tabs, Ui.card(ui.dark), 18);
+            tabs.check(filter.selectedOnly ? R.id.selectedApps : R.id.allApps);
+            styleTabs(tabs);
+            tabs.setOnCheckedChangeListener((group, id) -> {
+                filter.selectedOnly = id == R.id.selectedApps;
+                styleTabs(group);
+                refresh();
+                list.scrollToPosition(0);
+            });
             EditText search = ui.field(ui.body, R.string.search, InputType.TYPE_CLASS_TEXT, 100);
+            search.setText(filter.query);
+            search.setSelection(search.length());
             search.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    query = s.toString();
+                    filter.query = s.toString();
                     refresh();
                 }
                 @Override public void afterTextChanged(Editable s) {}
             });
+            if (activity.getResources().getConfiguration().screenWidthDp >= 500) {
+                Button order = ui.action(activity.findViewById(R.id.settingsHeader), R.string.order,
+                        () -> activity.page(R.string.order));
+                order.getLayoutParams().width = LinearLayout.LayoutParams.WRAP_CONTENT;
+                order.setMaxWidth(Ui.dp(activity, 224));
+                order.setPaddingRelative(Ui.dp(activity, 16), 0, Ui.dp(activity, 16), 0);
+            } else {
+                ui.action(R.string.order, () -> activity.page(R.string.order));
+            }
         } else {
             if (mode == Mode.STARTS) {
                 ui.toggle(ui.body, R.string.boot, config.onBoot, value -> {
@@ -61,14 +91,30 @@ final class AppPanel {
             }
             ui.hint(R.string.drag);
         }
-        empty = ui.hint(mode == Mode.ORDER ? R.string.no_visible :
-                mode == Mode.STARTS ? R.string.no_auto : R.string.no_apps);
         refresh();
     }
 
+    private void styleTabs(RadioGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            RadioButton tab = (RadioButton) group.getChildAt(i);
+            boolean active = tab.isChecked();
+            Ui.round(tab, active ? Ui.accent(ui.dark) : Ui.card(ui.dark), 14);
+            tab.setTextColor(active ? Ui.card(ui.dark) : Ui.accent(ui.dark));
+        }
+    }
+
     void refresh() {
-        adapter.filter(query);
-        empty.setVisibility(adapter.getItemCount() == 0 ? View.VISIBLE : View.GONE);
+        boolean selected = mode == Mode.APPS && filter.selectedOnly;
+        String query = mode == Mode.APPS ? filter.query.trim() : "";
+        adapter.filter(query, selected);
+        boolean noItems = adapter.getItemCount() == 0;
+        list.setVisibility(noItems ? View.GONE : View.VISIBLE);
+        empty.setVisibility(noItems ? View.VISIBLE : View.GONE);
+        if (noItems) {
+            if (mode == Mode.ORDER) empty.setText(R.string.no_visible);
+            else if (mode == Mode.STARTS) empty.setText(R.string.no_auto);
+            else empty.setText(selected && query.isEmpty() ? R.string.empty_selection : R.string.no_apps);
+        }
     }
 
     void flush() { adapter.flush(); }

@@ -51,7 +51,11 @@ final class Controls {
     }
 
     Button action(int title, Runnable run) {
-        Button button = add(body, R.layout.action);
+        return action(body, title, run);
+    }
+
+    Button action(ViewGroup parent, int title, Runnable run) {
+        Button button = add(parent, R.layout.action);
         button.setText(title);
         button.setBackgroundTintList(null);
         Ui.round(button, Ui.card(dark), 14);

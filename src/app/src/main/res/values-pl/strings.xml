@@ -140,4 +140,7 @@
     <string name="edit_label">Odblokuj układ ikon</string>
     <string name="earlier_icon">Wcześniej</string>
     <string name="later_icon">Później</string>
+    <string name="all_apps">Wszystkie</string>
+    <string name="selected_apps">Wybrane</string>
+    <string name="empty_selection">Nie wybrano aplikacji. Dodaj je w zakładce Wszystkie.</string>
 </resources>

@@ -33,6 +33,7 @@ public final class SettingsActivity extends ComponentActivity {
     private Launchly app;
     private Controls ui;
     private AppPanel apps;
+    private final AppPanel.Filter filter = new AppPanel.Filter();
     private boolean unlocked, started;
     private int section = R.string.admin, operation;
     private Uri pending;
@@ -55,6 +56,8 @@ public final class SettingsActivity extends ComponentActivity {
         app.auto.cancel();
         if (state != null) {
             operation = state.getInt("operation");
+            filter.selectedOnly = state.getBoolean("selectedOnly");
+            filter.query = state.getString("appQuery", "");
             section = state.getInt("page", R.string.admin);
             pending = state.getParcelable("pending");
         }
@@ -69,6 +72,8 @@ public final class SettingsActivity extends ComponentActivity {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt("page", section);
+        out.putBoolean("selectedOnly", filter.selectedOnly);
+        out.putString("appQuery", filter.query);
         out.putInt("operation", operation);
         out.putParcelable("pending", pending);
     }
@@ -126,6 +131,10 @@ public final class SettingsActivity extends ComponentActivity {
     }
 
     void page(int next) {
+        if (next == R.string.admin) {
+            filter.selectedOnly = false;
+            filter.query = "";
+        }
         section = next;
         redraw();
     }
@@ -161,12 +170,13 @@ public final class SettingsActivity extends ComponentActivity {
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) header.getLayoutParams();
             int height = getResources().getConfiguration().screenHeightDp;
             params.weight = 0;
-            params.height = Ui.dp(this, Math.min(Math.max(70, (height - 110) * 2 / 5),
-                    mode == Mode.STARTS ? 350 : mode == Mode.APPS ? 160 : 110));
+            int appsHeight = getResources().getConfiguration().screenWidthDp >= 500 ? 116 : 186;
+            int maxHeight = mode == Mode.STARTS ? 350 : mode == Mode.APPS ? appsHeight : 110;
+            params.height = Ui.dp(this, Math.min(Math.max(70, (height - 110) * 2 / 5), maxHeight));
             header.setLayoutParams(params);
             RecyclerView list = findViewById(R.id.list);
             list.setVisibility(View.VISIBLE);
-            apps = new AppPanel(this, app, ui, mode, list);
+            apps = new AppPanel(this, app, ui, mode, list, filter);
         } else if (section == R.string.look || section == R.string.splash) {
             new AppearancePanel(this, app, ui, section == R.string.splash);
         } else if (section == R.string.templates) {

@@ -99,10 +99,16 @@ public final class Config {
         return null;
     }
 
+    public List<String> selectedPackages() {
+        List<String> selected = new ArrayList<>();
+        for (App app : apps) if (app.visible) selected.add(app.id);
+        return selected;
+    }
+
     public java.util.Set<String> kioskPackages(String launcher) {
         java.util.Set<String> packages = new java.util.LinkedHashSet<>();
         packages.add(launcher);
-        for (App app : apps) if (app.visible) packages.add(app.id);
+        packages.addAll(selectedPackages());
         for (Start start : starts) if (start.enabled) packages.add(start.id);
         return packages;
     }
