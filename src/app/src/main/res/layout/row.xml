@@ -1,0 +1,11 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="76dp" android:layout_marginBottom="8dp" android:paddingHorizontal="12dp" android:paddingVertical="10dp" android:gravity="center_vertical" android:clickable="true" android:focusable="true" android:foreground="?android:attr/selectableItemBackground">
+    <ImageView android:id="@+id/icon" android:layout_width="44dp" android:layout_height="44dp" android:importantForAccessibility="no"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="12dp" android:orientation="vertical">
+        <TextView android:id="@+id/label" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textColor="?android:attr/textColorPrimary" android:textSize="17sp"/>
+        <TextView android:id="@+id/detail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="?android:attr/textColorSecondary" android:textSize="14sp" android:layout_marginTop="3dp"/>
+        <TextView android:id="@+id/meta" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:textSize="13sp" android:layout_marginTop="4dp"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/arrow" android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_arrow" android:importantForAccessibility="no"/>
+    <ImageButton android:id="@+id/up" android:layout_width="48dp" android:layout_height="52dp" android:src="@drawable/ic_up" android:visibility="gone" android:contentDescription="@string/earlier" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+    <ImageButton android:id="@+id/down" android:layout_width="48dp" android:layout_height="52dp" android:src="@drawable/ic_down" android:visibility="gone" android:contentDescription="@string/later" android:background="?android:attr/selectableItemBackgroundBorderless"/>
+</LinearLayout>

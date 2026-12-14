@@ -1,0 +1,20 @@
+<resources>
+    <color name="brand">#102D2A</color>
+    <style name="Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/brand</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/mark</item>
+        <item name="postSplashScreenTheme">@style/Launchly</item>
+    </style>
+    <style name="Launchly" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#087960</item>
+        <item name="android:windowBackground">#F1F5F4</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+    <style name="LaunchlyDark" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">#69E6BE</item>
+        <item name="android:windowBackground">#101D1C</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>
